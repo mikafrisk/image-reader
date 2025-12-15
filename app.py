@@ -1,7 +1,8 @@
 from fastapi import FastAPI, File, UploadFile
 import numpy as np
 import cv2
-from ultralytics import YOLO   # ← tänne
+from ultralytics import YOLO
+import time
 
 import easyocr
 
@@ -13,6 +14,8 @@ reader = easyocr.Reader(['en']) #Define language
 
 @app.post("/analyze")
 async def analyze(file: UploadFile = File(...)):
+    start_time = time.time()
+
     contents = await file.read()
     nparr = np.frombuffer(contents, np.uint8)
     img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
@@ -29,8 +32,16 @@ async def analyze(file: UploadFile = File(...)):
             detected_texts = reader.readtext(crop)
             conf = float(box.conf[0])
             cls = int(box.cls[0])
+            yolo_info.append({"yolo": {"class": cls, "confidence": conf, "coords": [x1, y1, x2, y2]}})
             #print(f"YOLO box: class={cls}, conf={conf:.2f}, coords={[x1, y1, x2, y2]}")
             for t in detected_texts:
                 texts.append({"text": t[1], "confidence": t[2]})
 
-    return {"found texts": texts}
+    end_time = time.time()
+    processing_time = end_time - start_time
+
+    return {
+        "found texts": texts,
+        "yolo_info": yolo_info,
+        "processing_time": processing_time
+        }
