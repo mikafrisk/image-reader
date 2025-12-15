@@ -1,0 +1,10 @@
+fastapi==0.111.1
+uvicorn[standard]==0.23.2
+python-multipart>=0.0.7
+numpy<2
+opencv-python-headless<=4.5.4.60
+easyocr==1.7.2
+ultralytics==8.0.134
+torch==2.2.0+cpu
+torchvision==0.17.0+cpu
+torchaudio==2.2.0+cpu
